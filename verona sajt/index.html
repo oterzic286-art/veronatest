@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="sr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Restoran • Pizzeria • Bazeni Verona | Rogača</title>
+
+  <!-- Google Fonts: Inter & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+            verona: ['"Matura Script"', '"Matura MT Script Capitals"', 'cursive'],
+          },
+          colors: {
+            veronaGreen: '#008C45',
+            veronaRed: '#CD212A',
+            veronaRedDark: '#A31820',
+            poolBlue: '#0284C7',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Matura Script font (lokalni ili iz foldera sajta) */
+    @font-face {
+      font-family: 'Matura Script';
+      src: local('Matura MT Script Capitals'),
+           url('MATURASC.TTF') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    /* Blagi razmak između slova za Matura Script (Verona) */
+    .font-verona {
+      letter-spacing: 0.08em;
+    }
+
+    /* Active menu tab styling */
+    .menu-tab-active {
+      background-color: #CD212A !important;
+      color: #ffffff !important;
+      border-color: #CD212A !important;
+      box-shadow: 0 8px 20px -4px rgba(205, 33, 42, 0.45);
+    }
+
+    /* Smooth modal transition */
+    #reserveModal {
+      transition: opacity 0.25s ease;
+    }
+
+    /* Subtle pulse glow for NEW burger badge */
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+      50% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+    }
+    .pulse-glow {
+      animation: pulseGlow 2s infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-veronaRed selection:text-white">
+
+  <!-- 1. HEADER / NAVIGACIJA -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <!-- Thin Italian flag top strip -->
+    <div class="h-1 w-full flex">
+      <div class="w-1/3 bg-veronaGreen"></div>
+      <div class="w-1/3 bg-white"></div>
+      <div class="w-1/3 bg-veronaRed"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <!-- Logo -->
+        <a href="#" class="flex flex-col leading-none group">
+          <span class="font-verona text-2xl sm:text-3xl font-extrabold flex items-center">
+            <span class="text-veronaGreen">Ve</span><span class="text-slate-800 px-0.5 drop-shadow-sm">ro</span><span class="text-veronaRed">na</span>
+          </span>
+          <span class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500 mt-1">
+            Restoran • Pizzeria • Bazeni
+          </span>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-slate-700">
+          <a href="#o-nama" class="hover:text-veronaRed transition-colors">O nama</a>
+          <a href="#novo-burgeri" class="text-amber-600 hover:text-amber-700 font-bold flex items-center gap-1 transition-colors">
+            Burgeri
+          </a>
+          <a href="#bazeni" class="hover:text-poolBlue transition-colors">Bazeni</a>
+          <a href="#meni" class="hover:text-veronaRed transition-colors">Meni</a>
+          <a href="#galerija" class="hover:text-veronaRed transition-colors">Galerija</a>
+          <a href="#kontakt" class="hover:text-veronaRed transition-colors">Kontakt</a>
+        </nav>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-3">
+          <button onclick="openReserveModal()" class="bg-veronaRed hover:bg-veronaRedDark text-white font-bold text-sm px-5 py-2.5 rounded-full shadow-md shadow-red-600/20 hover:shadow-lg transition-all flex items-center gap-2">
+            <i class="fa-regular fa-calendar-check"></i>
+            <span>Rezerviši</span>
+          </button>
+
+          <!-- Mobile menu button -->
+          <button id="mobileMenuBtn" aria-label="Otvori meni" class="lg:hidden p-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobileMenu" class="hidden lg:hidden pb-5 pt-2 border-t border-slate-100 space-y-2 text-sm font-semibold">
+        <a href="#o-nama" class="mobile-link block px-3 py-2.5 rounded-xl hover:bg-slate-100">O nama</a>
+        <a href="#novo-burgeri" class="mobile-link block px-3 py-2.5 rounded-xl bg-amber-50 text-amber-700 font-bold">Novo: <span class="font-verona">Verona</span> Burgeri</a>
+        <a href="#bazeni" class="mobile-link block px-3 py-2.5 rounded-xl hover:bg-slate-100">Bazeni i sadržaji</a>
+        <a href="#meni" class="mobile-link block px-3 py-2.5 rounded-xl hover:bg-slate-100">Meni</a>
+        <a href="#galerija" class="mobile-link block px-3 py-2.5 rounded-xl hover:bg-slate-100">Galerija i video</a>
+        <a href="#kontakt" class="mobile-link block px-3 py-2.5 rounded-xl hover:bg-slate-100">Kontakt i mapa</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. HERO SEKCIJA -->
+  <section class="relative min-h-[82vh] flex items-center justify-center overflow-hidden bg-slate-900">
+    <img 
+      src="bazen2.jpg" 
+      onerror="this.onerror=null; this.src='https://placehold.co/1920x1080/0f172a/ffffff?text=Restoran+%26+Bazeni+Verona';"
+      alt="Restoran i Bazeni Verona u Rogači" 
+      class="absolute inset-0 w-full h-full object-cover object-center opacity-60"
+    />
+    <div class="absolute inset-0 bg-gradient-to-b from-slate-950/75 via-slate-900/65 to-slate-950/90"></div>
+
+    <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
+      <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-md border border-white/25 text-white px-4 py-2 rounded-full text-xs sm:text-sm font-semibold mb-6">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span>30 godina tradicije</span>
+        <span class="opacity-50">•</span>
+        <span class="text-amber-300 font-bold">4.4 ★ Google</span>
+      </div>
+
+      <h1 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-extrabold text-white tracking-tight leading-tight">
+        Restoran &amp; Bazeni <span class="font-verona text-veronaRed bg-white/95 px-3 sm:px-4 py-0.5 rounded-2xl inline-block mt-2 sm:mt-0 shadow-lg">Verona</span>
+      </h1>
+
+      <p class="mt-6 text-lg sm:text-2xl text-slate-200 max-w-2xl mx-auto font-medium leading-relaxed">
+        Odmor i vrhunska hrana podno Kosmaja
+      </p>
+
+      <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a href="#meni" class="w-full sm:w-auto px-8 py-4 rounded-full bg-veronaRed hover:bg-veronaRedDark text-white font-bold text-base shadow-xl shadow-red-900/40 transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2">
+          <i class="fa-solid fa-utensils"></i>
+          Pogledaj Meni
+        </a>
+        <button onclick="openReserveModal()" class="w-full sm:w-auto px-8 py-4 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/35 text-white font-bold text-base transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2">
+          <i class="fa-regular fa-calendar-check"></i>
+          Rezerviši sto / ležaljku
+        </button>
+      </div>
+
+      <div class="mt-14 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto text-left">
+        <div class="bg-slate-900/60 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex items-center gap-3.5 text-white">
+          <div class="w-10 h-10 rounded-xl bg-veronaGreen/30 flex items-center justify-center shrink-0 text-emerald-300">
+            <i class="fa-solid fa-location-dot text-lg"></i>
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-300 font-semibold">Lokacija</div>
+            <div class="text-sm font-semibold">Kosmajski venac 63, Rogača</div>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/60 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex items-center gap-3.5 text-white">
+          <div class="w-10 h-10 rounded-xl bg-poolBlue/30 flex items-center justify-center shrink-0 text-sky-300">
+            <i class="fa-regular fa-clock text-lg"></i>
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-300 font-semibold">Radno vreme</div>
+            <div class="text-sm font-semibold">Pon – Ned: 17:00 – 23:00</div>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/60 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex items-center gap-3.5 text-white">
+          <div class="w-10 h-10 rounded-xl bg-veronaRed/35 flex items-center justify-center shrink-0 text-rose-300">
+            <i class="fa-solid fa-phone-volume text-lg"></i>
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-300 font-semibold">Telefoni</div>
+            <div class="text-sm font-semibold">011 7255052 / 064 4731267</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. ISTAKNUTA SEKCIJA: NOVO U PONUDI: VERONA BURGERI -->
+  <section id="novo-burgeri" class="relative py-16 sm:py-20 bg-gradient-to-br from-slate-950 via-stone-900 to-red-950 text-white overflow-hidden border-y-4 border-amber-500">
+    <div class="absolute -top-24 -right-24 w-96 h-96 bg-amber-500/20 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-veronaRed/25 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="inline-flex items-center gap-2 bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-extrabold text-xs sm:text-sm uppercase tracking-[0.18em] px-5 py-2 rounded-full pulse-glow">
+          NOVO U PONUDI
+        </span>
+        <h2 class="mt-5 font-serif text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+          <span class="font-verona">Verona</span> <span class="text-amber-400">Burgeri</span>
+        </h2>
+        <p class="mt-3 text-slate-300 text-base sm:text-lg">
+          Sočni juneći burgeri sa čedar sirom, svežim povrćem, našim burger sosom i hrskavim pomfritom.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6 lg:gap-8 max-w-5xl mx-auto">
+        <!-- Burger Card 1 -->
+        <div class="group bg-white/5 backdrop-blur-md border border-amber-500/40 hover:border-amber-400 rounded-3xl overflow-hidden shadow-2xl transition-all duration-300 hover:-translate-y-1 flex flex-col">
+          <div class="relative h-64 sm:h-72 overflow-hidden bg-stone-900">
+            <img 
+              src="burger1.jpeg" 
+              onerror="this.onerror=null; this.src='https://placehold.co/900x600/1c1917/fbbf24?text=Verona+Burger';"
+              alt="Verona Burger sa pomfritom" 
+              class="w-full h-full object-cover object-[50%_60%] group-hover:scale-105 transition-transform duration-500"
+            />
+            <span class="absolute top-4 left-4 bg-amber-500 text-slate-950 text-xs font-extrabold uppercase tracking-wider px-3.5 py-1.5 rounded-full shadow-lg">
+              NOVO
+            </span>
+          </div>
+          <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-4">
+                <h3 class="text-2xl font-bold text-white"><span class="font-verona">Verona</span> Burger</h3>
+                <span class="text-2xl font-extrabold text-amber-400 shrink-0">800.00 din</span>
+              </div>
+              <p class="mt-3 text-sm text-slate-300 leading-relaxed">
+                Burger sos, zelena salata, luk, paradajz, juneći burger, čedar sir.
+              </p>
+              <div class="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 px-3 py-1 rounded-full">
+                <i class="fa-solid fa-utensils"></i> Prilog: pomfrit
+              </div>
+            </div>
+            <div class="mt-6 flex flex-wrap gap-3">
+              <button onclick="openReserveModal()" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 px-5 rounded-xl transition-colors text-sm">
+                Rezerviši i probaj
+              </button>
+              <a href="#meni" onclick="activateMenuTab('burgeri')" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm transition-colors">
+                Vidi u meniju
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Burger Card 2 -->
+        <div class="group bg-white/5 backdrop-blur-md border border-red-500/50 hover:border-amber-400 rounded-3xl overflow-hidden shadow-2xl transition-all duration-300 hover:-translate-y-1 flex flex-col">
+          <div class="relative h-64 sm:h-72 overflow-hidden bg-stone-900">
+            <img 
+              src="burger2.jpeg" 
+              onerror="this.onerror=null; this.src='https://placehold.co/900x600/1c1917/fbbf24?text=Verona+Dupli+Burger';"
+              alt="Verona Dupli Burger sa pomfritom" 
+              class="w-full h-full object-cover object-[50%_60%] group-hover:scale-105 transition-transform duration-500"
+            />
+            <span class="absolute top-4 left-4 bg-veronaRed text-white text-xs font-extrabold uppercase tracking-wider px-3.5 py-1.5 rounded-full shadow-lg">
+              NOVO • DUPLI
+            </span>
+          </div>
+          <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-4">
+                <h3 class="text-2xl font-bold text-white"><span class="font-verona">Verona</span> Dupli Burger</h3>
+                <span class="text-2xl font-extrabold text-amber-400 shrink-0">1200.00 din</span>
+              </div>
+              <p class="mt-3 text-sm text-slate-300 leading-relaxed">
+                Burger sos, zelena salata, luk, paradajz, dupli juneći burger, čedar sir.
+              </p>
+              <div class="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 px-3 py-1 rounded-full">
+                <i class="fa-solid fa-utensils"></i> Prilog: pomfrit
+              </div>
+            </div>
+            <div class="mt-6 flex flex-wrap gap-3">
+              <button onclick="openReserveModal()" class="flex-1 bg-veronaRed hover:bg-veronaRedDark text-white font-bold py-3 px-5 rounded-xl transition-colors text-sm shadow-lg shadow-red-900/40">
+                Rezerviši i probaj
+              </button>
+              <a href="#meni" onclick="activateMenuTab('burgeri')" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm transition-colors">
+                Vidi u meniju
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. O NAMA & AMBIJENT -->
+  <section id="o-nama" class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+        <div>
+          <span class="text-veronaGreen font-bold text-xs uppercase tracking-[0.2em]">O nama &amp; Ambijent</span>
+          <h2 class="mt-2 font-serif text-3xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
+            30 godina tradicije u podnožju Kosmaja
+          </h2>
+          <p class="mt-5 text-slate-600 text-base sm:text-lg leading-relaxed">
+            <strong>Restoran-Pizzeria-Bazeni <span class="font-verona">Verona</span></strong> nalazi se u Rogači, na oko <strong>300m nadmorske visine</strong> u čistoj prirodi i zelenilu podno Kosmaja. Već 30 godina spajamo domaću kuhinju, specijalitete sa roštilja, italijanske pice i letnje osveženje pored bazena.
+          </p>
+          <p class="mt-4 text-slate-600 text-base leading-relaxed">
+            Idealan smo izbor za porodične izlete, vikend opuštanje sa decom, ukusnu večeru ili proslave u prijatnom ambijentu.
+          </p>
+
+          <div class="mt-8 grid grid-cols-3 gap-4">
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center">
+              <div class="text-2xl sm:text-3xl font-extrabold text-veronaGreen">30</div>
+              <div class="text-xs font-semibold text-slate-500 mt-1">Godina tradicije</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center">
+              <div class="text-2xl sm:text-3xl font-extrabold text-amber-500">4.4 ★</div>
+              <div class="text-xs font-semibold text-slate-500 mt-1">Ocena gostiju</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center">
+              <div class="text-2xl sm:text-3xl font-extrabold text-poolBlue">300m</div>
+              <div class="text-xs font-semibold text-slate-500 mt-1">Nadmorska visina</div>
+            </div>
+          </div>
+
+          <div class="mt-6 inline-flex items-center gap-3 bg-emerald-50 border border-emerald-200 text-emerald-900 px-4 py-3 rounded-2xl text-sm font-semibold">
+            <i class="fa-regular fa-clock text-veronaGreen text-lg"></i>
+            <span>Radno vreme: <strong>Ponedeljak – Nedelja, 17:00 – 23:00</strong></span>
+          </div>
+        </div>
+
+        <div class="relative">
+          <div class="rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
+            <img 
+              src="bazen1.jpg" 
+              onerror="this.onerror=null; this.src='https://placehold.co/1000x750/e2e8f0/334155?text=Ambijent+Verona';"
+              alt="Ambijent restorana i bazena Verona" 
+              class="w-full h-[380px] sm:h-[440px] object-cover object-center"
+            />
+          </div>
+          <div class="absolute -bottom-6 -left-4 sm:-left-6 bg-white rounded-2xl p-4 shadow-xl border border-slate-100 flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-poolBlue/10 text-poolBlue flex items-center justify-center text-2xl">
+              <i class="fa-solid fa-water-ladder"></i>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-slate-900">Restoran &amp; Bazeni</div>
+              <div class="text-xs text-slate-500">Porodična oaza u Rogači</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. BAZENI I SADRŽAJI -->
+  <section id="bazeni" class="py-20 bg-slate-100/80 border-y border-slate-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-14">
+        <span class="text-poolBlue font-bold text-xs uppercase tracking-[0.2em]">Letnje osveženje &amp; zabava</span>
+        <h2 class="mt-2 font-serif text-3xl sm:text-4xl font-extrabold text-slate-900">
+          Bazeni i sadržaji
+        </h2>
+        <p class="mt-3 text-slate-600 text-base">
+          Sve što je potrebno za savršen porodični dan pored vode, uz igru za najmlađe i komfor za odrasle.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-poolBlue/40 transition-all">
+          <div class="w-12 h-12 rounded-xl bg-sky-100 text-poolBlue flex items-center justify-center text-xl mb-4">
+            <i class="fa-solid fa-person-swimming"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">Veliki bazen za odrasle</h3>
+          <p class="mt-1.5 text-sm text-slate-600">Prostrani otvoreni bazen sa čistom vodom za plivanje i opuštanje.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-poolBlue/40 transition-all">
+          <div class="w-12 h-12 rounded-xl bg-cyan-100 text-cyan-600 flex items-center justify-center text-xl mb-4">
+            <i class="fa-solid fa-child-reaching"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">Odvojeni bazen za decu</h3>
+          <p class="mt-1.5 text-sm text-slate-600">Bezbedan, plići bazen prilagođen najmlađim gostima.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-amber-400/50 transition-all">
+          <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl mb-4">
+            <i class="fa-solid fa-umbrella-beach"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">Ležaljke i suncobrani</h3>
+          <p class="mt-1.5 text-sm text-slate-600">Udobne ležaljke i suncobrani raspoređeni oko bazena za celodnevni odmor.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-rose-400/50 transition-all">
+          <div class="w-12 h-12 rounded-xl bg-rose-100 text-veronaRed flex items-center justify-center text-xl mb-4">
+            <i class="fa-solid fa-water"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">Mini tobogan</h3>
+          <p class="mt-1.5 text-sm text-slate-600">Dodatna vodena zabava i osmeh za decu tokom celog dana.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-veronaGreen/40 transition-all">
+          <div class="w-12 h-12 rounded-xl bg-emerald-100 text-veronaGreen flex items-center justify-center text-xl mb-4">
+            <i class="fa-solid fa-futbol"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">Sto za stoni fudbal</h3>
+          <p class="mt-1.5 text-sm text-slate-600">Odlična rekreacija i druženje za ekipu, decu i roditelje.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-purple-400/50 transition-all">
+          <div class="w-12 h-12 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center text-xl mb-4">
+            <i class="fa-solid fa-shapes"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">Mini igralište za decu</h3>
+          <p class="mt-1.5 text-sm text-slate-600">Bezbedan prostor u prirodi gde mališani mogu slobodno da se igraju.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-orange-400/50 transition-all">
+          <div class="w-12 h-12 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-xl mb-4">
+            <i class="fa-solid fa-arrow-up"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">Trambolina za decu</h3>
+          <p class="mt-1.5 text-sm text-slate-600">Velika i bezbedna trambolina za skakanje i igru najmlađih posetilaca.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-slate-400/60 transition-all">
+          <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-xl mb-4">
+            <i class="fa-solid fa-square-parking"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">Obezbeđen parking za goste</h3>
+          <p class="mt-1.5 text-sm text-slate-600">Prostran i besplatan parking odmah uz restoran i bazene, za vaš bezbrižan dolazak.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. INTERAKTIVNI MENI -->
+  <section id="meni" class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="text-veronaRed font-bold text-xs uppercase tracking-[0.2em]">Jelovnik &amp; Karta pića</span>
+        <h2 class="mt-2 font-serif text-3xl sm:text-4xl font-extrabold text-slate-900">
+          Naš Meni
+        </h2>
+        <p class="mt-3 text-slate-600 text-base">
+          Izaberite kategoriju i pogledajte kompletnu ponudu sa tačnim cenama u dinarima.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-12" id="menuTabs">
+        <button data-category="burgeri" class="menu-tab menu-tab-active px-5 py-2.5 rounded-full text-sm font-semibold transition-all bg-amber-100 text-amber-900 hover:bg-amber-200 border border-amber-300">
+          Novo / Burgeri
+        </button>
+        <button data-category="pizze" class="menu-tab px-5 py-2.5 rounded-full text-sm font-semibold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200">
+          Pizze i Piroške
+        </button>
+        <button data-category="rostilj" class="menu-tab px-5 py-2.5 rounded-full text-sm font-semibold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200">
+          Roštilj i Porudžbine
+        </button>
+        <button data-category="kuvana" class="menu-tab px-5 py-2.5 rounded-full text-sm font-semibold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200">
+          Predjela, Čorbe i Kuvana
+        </button>
+        <button data-category="salate" class="menu-tab px-5 py-2.5 rounded-full text-sm font-semibold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200">
+          Salate, Prilozi i Dodaci
+        </button>
+        <button data-category="deserti" class="menu-tab px-5 py-2.5 rounded-full text-sm font-semibold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200">
+          Deserti i Palačinke
+        </button>
+        <button data-category="pica" class="menu-tab px-5 py-2.5 rounded-full text-sm font-semibold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200">
+          Pića
+        </button>
+      </div>
+
+      <div id="menuGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated via JavaScript -->
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. VIDEO REKLAMA & GALERIJA -->
+  <section id="galerija" class="py-20 bg-slate-900 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-amber-400 font-bold text-xs uppercase tracking-[0.2em]">Video &amp; Fotografije</span>
+        <h2 class="mt-2 font-serif text-3xl sm:text-4xl font-extrabold text-white">
+          Doživite <span class="font-verona">Veronu</span>
+        </h2>
+        <p class="mt-3 text-slate-400 text-base">
+          Pogledajte našu video reklamu i delić atmosfere iz restorana i pored bazena.
+        </p>
+      </div>
+
+      <div class="max-w-4xl mx-auto mb-14 rounded-3xl overflow-hidden shadow-2xl border border-white/10 bg-black aspect-video">
+        <iframe
+          class="w-full h-full"
+          src="https://www.youtube.com/embed/p07DaJ63xSw"
+          title="Restoran Verona Video Reklama"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen>
+        </iframe>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div onclick="openLightbox('bazen2.jpg', 'Veliki bazen Verona')" class="group cursor-pointer relative rounded-2xl overflow-hidden h-64 bg-slate-800 border border-white/10">
+          <img 
+            src="bazen2.jpg" 
+            onerror="this.onerror=null; this.src='https://placehold.co/800x600/1e293b/ffffff?text=Veliki+bazen+Verona';"
+            alt="Veliki bazen Verona" 
+            class="w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-500"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end justify-between p-4">
+            <span class="text-sm font-semibold text-white">Veliki bazen <span class="font-verona">Verona</span></span>
+            <i class="fa-solid fa-expand text-white/70 text-xs opacity-0 group-hover:opacity-100 transition-opacity"></i>
+          </div>
+        </div>
+
+        <div onclick="openLightbox('bazen1.jpg', 'Bazeni i odmor u prirodi')" class="group cursor-pointer relative rounded-2xl overflow-hidden h-64 bg-slate-800 border border-white/10">
+          <img 
+            src="bazen1.jpg" 
+            onerror="this.onerror=null; this.src='https://placehold.co/800x600/1e293b/ffffff?text=Bazeni+u+prirodi';"
+            alt="Bazeni i odmor u prirodi" 
+            class="w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-500"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end justify-between p-4">
+            <span class="text-sm font-semibold text-white">Bazeni i odmor u prirodi</span>
+            <i class="fa-solid fa-expand text-white/70 text-xs opacity-0 group-hover:opacity-100 transition-opacity"></i>
+          </div>
+        </div>
+
+        <div onclick="openLightbox('burger1.jpeg', 'Verona Burger (Novo u ponudi)')" class="group cursor-pointer relative rounded-2xl overflow-hidden h-64 bg-slate-800 border border-white/10">
+          <img 
+            src="burger1.jpeg" 
+            onerror="this.onerror=null; this.src='https://placehold.co/800x600/1e293b/fbbf24?text=Verona+Burger';"
+            alt="Verona Burger (Novo u ponudi)" 
+            class="w-full h-full object-cover object-[50%_60%] group-hover:scale-110 transition-transform duration-500"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end justify-between p-4">
+            <span class="text-sm font-semibold text-amber-300"><span class="font-verona">Verona</span> Burger (Novo u ponudi)</span>
+            <i class="fa-solid fa-expand text-white/70 text-xs opacity-0 group-hover:opacity-100 transition-opacity"></i>
+          </div>
+        </div>
+
+        <div onclick="openLightbox('burger2.jpeg', 'Verona Dupli Burger')" class="group cursor-pointer relative rounded-2xl overflow-hidden h-64 bg-slate-800 border border-white/10">
+          <img 
+            src="burger2.jpeg" 
+            onerror="this.onerror=null; this.src='https://placehold.co/800x600/1e293b/fbbf24?text=Dupli+Burger';"
+            alt="Verona Dupli Burger" 
+            class="w-full h-full object-cover object-[50%_60%] group-hover:scale-110 transition-transform duration-500"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end justify-between p-4">
+            <span class="text-sm font-semibold text-amber-300"><span class="font-verona">Verona</span> Dupli Burger</span>
+            <i class="fa-solid fa-expand text-white/70 text-xs opacity-0 group-hover:opacity-100 transition-opacity"></i>
+          </div>
+        </div>
+
+        <div onclick="openLightbox('pica2.jpeg', 'Domaće pice')" class="group cursor-pointer relative rounded-2xl overflow-hidden h-64 bg-slate-800 border border-white/10">
+          <img 
+            src="pica2.jpeg" 
+            onerror="this.onerror=null; this.src='https://placehold.co/800x600/1e293b/ffffff?text=Domace+pice';"
+            alt="Domaće pice" 
+            class="w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-500"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end justify-between p-4">
+            <span class="text-sm font-semibold text-white">Domaće pice</span>
+            <i class="fa-solid fa-expand text-white/70 text-xs opacity-0 group-hover:opacity-100 transition-opacity"></i>
+          </div>
+        </div>
+
+        <div onclick="openLightbox('pica1.jpeg', 'Specijal Verona')" class="group cursor-pointer relative rounded-2xl overflow-hidden h-64 bg-slate-800 border border-white/10">
+          <img 
+            src="pica1.jpeg" 
+            onerror="this.onerror=null; this.src='https://placehold.co/800x600/1e293b/ffffff?text=Specijal+Verona';"
+            alt="Specijal Verona" 
+            class="w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-500"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end justify-between p-4">
+            <span class="text-sm font-semibold text-white">Specijal <span class="font-verona">Verona</span></span>
+            <i class="fa-solid fa-expand text-white/70 text-xs opacity-0 group-hover:opacity-100 transition-opacity"></i>
+          </div>
+        </div>
+
+        <div onclick="openLightbox('pohovanikackavalj1.jpeg', 'Pohovani kačkavalj & pečurke')" class="group cursor-pointer relative rounded-2xl overflow-hidden h-64 bg-slate-800 border border-white/10">
+          <img 
+            src="pohovanikackavalj1.jpeg" 
+            onerror="this.onerror=null; this.src='https://placehold.co/800x600/1e293b/ffffff?text=Pohovani+kackavalj';"
+            alt="Pohovani kačkavalj i pečurke" 
+            class="w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-500"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end justify-between p-4">
+            <span class="text-sm font-semibold text-white">Pohovani kačkavalj &amp; pečurke</span>
+            <i class="fa-solid fa-expand text-white/70 text-xs opacity-0 group-hover:opacity-100 transition-opacity"></i>
+          </div>
+        </div>
+
+        <div onclick="openLightbox('palacinke1.jpeg', 'Palačinke')" class="group cursor-pointer relative rounded-2xl overflow-hidden h-64 bg-slate-800 border border-white/10">
+          <img 
+            src="palacinke1.jpeg" 
+            onerror="this.onerror=null; this.src='https://placehold.co/800x600/1e293b/ffffff?text=Palacinke';"
+            alt="Palačinke" 
+            class="w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-500"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end justify-between p-4">
+            <span class="text-sm font-semibold text-white">Palačinke</span>
+            <i class="fa-solid fa-expand text-white/70 text-xs opacity-0 group-hover:opacity-100 transition-opacity"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. KONTAKT I LOKACIJA -->
+  <section id="kontakt" class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-14">
+        <span class="text-veronaGreen font-bold text-xs uppercase tracking-[0.2em]">Posetite nas</span>
+        <h2 class="mt-2 font-serif text-3xl sm:text-4xl font-extrabold text-slate-900">
+          Kontakt &amp; Lokacija
+        </h2>
+        <p class="mt-3 text-slate-600 text-base">
+          Pozovite nas za rezervacije ili nas posetite direktno u Rogači podno Kosmaja.
+        </p>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-5 space-y-5">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 flex items-start gap-4">
+            <div class="w-12 h-12 rounded-xl bg-veronaGreen/15 text-veronaGreen flex items-center justify-center text-xl shrink-0">
+              <i class="fa-solid fa-location-dot"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900">Adresa</h3>
+              <p class="text-slate-600 text-sm mt-1">Kosmajski venac 63, Rogača 11453</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 flex items-start gap-4">
+            <div class="w-12 h-12 rounded-xl bg-veronaRed/15 text-veronaRed flex items-center justify-center text-xl shrink-0">
+              <i class="fa-solid fa-phone-volume"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900">Telefoni za rezervacije</h3>
+              <div class="mt-2 flex flex-col gap-1.5">
+                <a href="tel:0117255052" class="text-veronaRed hover:text-veronaRedDark font-bold text-base inline-flex items-center gap-2">
+                  <i class="fa-solid fa-phone text-xs"></i> 011 7255052
+                </a>
+                <a href="tel:0644731267" class="text-veronaRed hover:text-veronaRedDark font-bold text-base inline-flex items-center gap-2">
+                  <i class="fa-solid fa-mobile-screen text-xs"></i> 064 4731267
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 flex items-start gap-4">
+            <div class="w-12 h-12 rounded-xl bg-poolBlue/15 text-poolBlue flex items-center justify-center text-xl shrink-0">
+              <i class="fa-regular fa-clock"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900">Radno vreme</h3>
+              <p class="text-slate-600 text-sm mt-1">Ponedeljak – Nedelja: <strong>17:00 – 23:00</strong></p>
+            </div>
+          </div>
+
+          <button onclick="openReserveModal()" class="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-2">
+            <i class="fa-brands fa-whatsapp text-xl"></i>
+            Rezerviši sto / ležaljku na WhatsApp
+          </button>
+        </div>
+
+        <div class="lg:col-span-7 rounded-3xl overflow-hidden shadow-lg border border-slate-200 bg-slate-100">
+          <iframe 
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2847.777766320876!2d20.547007999999998!3d44.458228!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4750af3921bf97e1%3A0x62426014a78d2644!2sRestoran-pizzeria%20Verona!5e0!3m2!1sen!2srs!4v1797611597566!5m2!1sen!2srs" 
+            width="100%" 
+            height="400" 
+            style="border:0;" 
+            allowfullscreen="" 
+            loading="lazy" 
+            referrerpolicy="strict-origin-when-cross-origin">
+          </iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-950 text-slate-400 py-10 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+      <div class="flex flex-col items-center sm:items-start">
+        <span class="font-verona text-xl font-extrabold">
+          <span class="text-veronaGreen">Ve</span><span class="text-white">ro</span><span class="text-veronaRed">na</span>
+        </span>
+        <span class="text-xs text-slate-500 mt-1">Kosmajski venac 63, Rogača 11453</span>
+      </div>
+      <div class="text-center sm:text-right text-xs">
+        &copy; 2026 Restoran-Pizzeria-Bazeni <span class="font-verona">Verona</span>. Sva prava zadržana.
+      </div>
+    </div>
+  </footer>
+
+  <!-- 9. MODAL ZA REZERVACIJU (WHATSAPP) -->
+  <div id="reserveModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <button onclick="closeReserveModal()" aria-label="Zatvori" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <h3 class="font-serif text-2xl font-bold text-slate-900">Rezervacija</h3>
+      <p class="text-sm text-slate-500 mt-1">Popunite formu i pošaljite zahtev direktno na naš WhatsApp (064 4731267).</p>
+
+      <form id="reserveForm" class="mt-6 space-y-4">
+        <div>
+          <label for="resName" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Ime i prezime</label>
+          <input id="resName" name="resName" type="text" required placeholder="Vaše ime" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-veronaRed focus:ring-2 focus:ring-veronaRed/20 outline-none text-sm" />
+        </div>
+
+        <div>
+          <label for="resPhone" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Broj telefona</label>
+          <input id="resPhone" name="resPhone" type="tel" required placeholder="06X XXX XXXX" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-veronaRed focus:ring-2 focus:ring-veronaRed/20 outline-none text-sm" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="resDate" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Datum</label>
+            <input id="resDate" name="resDate" type="date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-veronaRed focus:ring-2 focus:ring-veronaRed/20 outline-none text-sm" />
+          </div>
+          <div>
+            <label for="resPeople" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Broj osoba</label>
+            <input id="resPeople" name="resPeople" type="number" min="1" max="30" value="2" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-veronaRed focus:ring-2 focus:ring-veronaRed/20 outline-none text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Mesto</label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="cursor-pointer">
+              <input type="radio" name="locationType" value="Restoran" checked class="peer sr-only" onchange="updateReservationOptions()" />
+              <div class="text-center py-2.5 px-3 rounded-xl border border-slate-300 peer-checked:border-veronaRed peer-checked:bg-red-50 peer-checked:text-veronaRed font-semibold text-sm transition-all">
+                <i class="fa-solid fa-utensils mr-1"></i> Restoran
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="locationType" value="Bazen" class="peer sr-only" onchange="updateReservationOptions()" />
+              <div class="text-center py-2.5 px-3 rounded-xl border border-slate-300 peer-checked:border-poolBlue peer-checked:bg-sky-50 peer-checked:text-poolBlue font-semibold text-sm transition-all">
+                <i class="fa-solid fa-water-ladder mr-1"></i> Bazen
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Za RESTORAN: obavezno označen Sto -->
+        <div id="restaurantOptionBox">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Šta rezervišete?</label>
+          <div class="flex items-center gap-2.5 py-2.5 px-3.5 rounded-xl border border-veronaRed bg-red-50 text-veronaRed font-semibold text-sm">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>Sto (obavezno za restoran)</span>
+          </div>
+        </div>
+
+        <!-- Za BAZEN: izbor Sto, Ležaljka ili jedno i drugo -->
+        <div id="poolOptionBox" class="hidden">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Šta rezervišete na bazenu?</label>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="poolItem" value="Sto" class="peer sr-only" />
+              <div class="text-center py-2 px-2 rounded-xl border border-slate-300 peer-checked:border-poolBlue peer-checked:bg-sky-50 peer-checked:text-poolBlue font-semibold text-xs transition-all">
+                <i class="fa-solid fa-chair block mb-1"></i> Sto
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="poolItem" value="Ležaljka" class="peer sr-only" />
+              <div class="text-center py-2 px-2 rounded-xl border border-slate-300 peer-checked:border-poolBlue peer-checked:bg-sky-50 peer-checked:text-poolBlue font-semibold text-xs transition-all">
+                <i class="fa-solid fa-umbrella-beach block mb-1"></i> Ležaljka
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="poolItem" value="Sto i ležaljka" checked class="peer sr-only" />
+              <div class="text-center py-2 px-2 rounded-xl border border-slate-300 peer-checked:border-poolBlue peer-checked:bg-sky-50 peer-checked:text-poolBlue font-semibold text-xs transition-all">
+                <i class="fa-solid fa-check-double block mb-1"></i> Oba
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition-all mt-2 flex items-center justify-center gap-2">
+          <i class="fa-brands fa-whatsapp text-lg"></i>
+          Pošalji rezervaciju na WhatsApp
+        </button>
+      </form>
+
+      <!-- Poruka nakon slanja sa direktnim linkom -->
+      <div id="reserveSuccess" class="hidden mt-6 text-center py-4">
+        <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mx-auto mb-3">
+          <i class="fa-brands fa-whatsapp"></i>
+        </div>
+        <h4 class="text-lg font-bold text-slate-900">Poruka je spremna!</h4>
+        <p class="text-sm text-slate-600 mt-1">
+          WhatsApp bi trebalo da se otvori automatski. Ako se nije otvorio, kliknite na dugme ispod:
+        </p>
+        <a id="waFallbackLink" href="#" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-colors">
+          <i class="fa-brands fa-whatsapp text-lg"></i>
+          Otvori WhatsApp poruku
+        </a>
+        <button onclick="closeReserveModal()" class="mt-3 w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-colors">
+          Zatvori
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX MODAL ZA GALERIJU -->
+  <div id="lightboxModal" class="fixed inset-0 z-[110] hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4">
+    <button onclick="closeLightbox()" aria-label="Zatvori sliku" class="absolute top-5 right-5 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors text-lg">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    <div class="max-w-4xl w-full text-center">
+      <img id="lightboxImg" src="" alt="" class="max-h-[80vh] w-auto mx-auto rounded-2xl shadow-2xl border border-white/10 object-contain" />
+      <p id="lightboxCaption" class="mt-4 text-white text-base font-semibold tracking-wide"></p>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT -->
+  <script>
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // Complete Menu Data (RSD)
+    const menuItems = [
+      // Novo / Burgeri
+      { category: 'burgeri', name: 'Verona burger', price: '800 din', desc: 'Burger sos, zelena salata, luk, paradajz, juneći burger, čedar sir + prilog pomfrit.', badge: 'NOVO' },
+      { category: 'burgeri', name: 'Verona dupli burger', price: '1200 din', desc: 'Burger sos, zelena salata, luk, paradajz, dupli juneći burger, čedar sir + prilog pomfrit.', badge: 'NOVO' },
+
+      // Pizze i Piroške
+      { category: 'pizze', name: 'Margarita', price: '450 din', desc: 'Kečap, kačkavalj.', badge: 'Pizza' },
+      { category: 'pizze', name: 'Vegeterijana', price: '480 din', desc: 'Kečap, pečurke, kačkavalj.', badge: 'Pizza' },
+      { category: 'pizze', name: 'Vezuvio', price: '500 din', desc: 'Kečap, šunka, kačkavalj.', badge: 'Pizza' },
+      { category: 'pizze', name: 'Capricosa', price: '520 din', desc: 'Kečap, šunka, kačkavalj, pečurke.', badge: 'Pizza' },
+      { category: 'pizze', name: 'Kosmaj', price: '550 din', desc: 'Kečap, šunka, kačkavalj, pečurke, jaja, feferone.', badge: 'Preporuka' },
+      { category: 'pizze', name: 'Quatro Stagione', price: '550 din', desc: 'Šunka, pečurke, kačkavalj, masline, tunjevina.', badge: 'Pizza' },
+      { category: 'pizze', name: 'Specijal Verona', price: '620 din', desc: 'Kečap, šunka, pečurke, kačkavalj, masline, jaja, pavlaka.', badge: 'Specijal' },
+      { category: 'pizze', name: 'Pizza XL Margarita', price: '1200 din', desc: 'Porodična XL veličina.', badge: 'XL' },
+      { category: 'pizze', name: 'Pizza XL Vegeterijana', price: '1200 din', desc: 'Porodična XL veličina.', badge: 'XL' },
+      { category: 'pizze', name: 'Pizza XL Vezuvio', price: '1200 din', desc: 'Porodična XL veličina.', badge: 'XL' },
+      { category: 'pizze', name: 'Pizza XL Capricosa', price: '1200 din', desc: 'Porodična XL veličina.', badge: 'XL' },
+      { category: 'pizze', name: 'Pizza XL Kosmaj', price: '1300 din', desc: 'Porodična XL veličina.', badge: 'XL' },
+      { category: 'pizze', name: 'Pizza XL Quatro Stagione', price: '1400 din', desc: 'Porodična XL veličina.', badge: 'XL' },
+      { category: 'pizze', name: 'Pizza XL Specijal Verona', price: '1400 din', desc: 'Porodična XL veličina.', badge: 'XL' },
+      { category: 'pizze', name: 'Piroška sa pečurkama', price: '650 din', desc: 'Piroška.', badge: 'Piroška' },
+      { category: 'pizze', name: 'Piroška sa šunkom', price: '650 din', desc: 'Piroška.', badge: 'Piroška' },
+      { category: 'pizze', name: 'Mešana piroška', price: '700 din', desc: 'Piroška.', badge: 'Piroška' },
+
+      // Roštilj i Porudžbine
+      { category: 'rostilj', name: 'Bela vešalica (300g)', price: '950 din', desc: 'Jela sa roštilja.', badge: 'Roštilj' },
+      { category: 'rostilj', name: 'Dimljeni vrat (300g)', price: '900 din', desc: 'Jela sa roštilja.', badge: 'Roštilj' },
+      { category: 'rostilj', name: 'Ražnjići (300g)', price: '900 din', desc: 'Jela sa roštilja.', badge: 'Roštilj' },
+      { category: 'rostilj', name: 'Ćevapi (300g)', price: '850 din', desc: 'Jela sa roštilja.', badge: 'Roštilj' },
+      { category: 'rostilj', name: 'Pljeskavica (300g)', price: '850 din', desc: 'Jela sa roštilja.', badge: 'Roštilj' },
+      { category: 'rostilj', name: 'Punjena pljeskavica (300g)', price: '900 din', desc: 'Jela sa roštilja.', badge: 'Roštilj' },
+      { category: 'rostilj', name: 'Kobasice (300g)', price: '850 din', desc: 'Jela sa roštilja.', badge: 'Roštilj' },
+      { category: 'rostilj', name: 'Svež vrat (300g)', price: '850 din', desc: 'Jela sa roštilja.', badge: 'Roštilj' },
+      { category: 'rostilj', name: 'File', price: '1050 din', desc: 'Jela sa roštilja.', badge: 'Roštilj' },
+      { category: 'rostilj', name: 'File punjeni', price: '1150 din', desc: 'Jela sa roštilja.', badge: 'Roštilj' },
+      { category: 'rostilj', name: 'Medaljoni', price: '1100 din', desc: 'Jela sa roštilja.', badge: 'Roštilj' },
+      { category: 'rostilj', name: 'Mešano meso (450g)', price: '1000 din', desc: 'Jela sa roštilja.', badge: 'Hit' },
+      { category: 'rostilj', name: 'Pileće belo meso (300g)', price: '850 din', desc: 'Jela sa roštilja.', badge: 'Roštilj' },
+      { category: 'rostilj', name: 'Karađorđeva', price: '1100 din', desc: 'Jela po porudžbini.', badge: 'Porudžbina' },
+      { category: 'rostilj', name: 'Bečka', price: '1050 din', desc: 'Jela po porudžbini.', badge: 'Porudžbina' },
+      { category: 'rostilj', name: 'Punjena vešalica', price: '1050 din', desc: 'Jela po porudžbini.', badge: 'Porudžbina' },
+      { category: 'rostilj', name: 'Pohovano pileće meso', price: '900 din', desc: 'Jela po porudžbini.', badge: 'Porudžbina' },
+
+      // Predjela, Čorbe i Kuvana jela
+      { category: 'kuvana', name: 'Pohovani kačkavalj', price: '650 din', desc: 'Toplo predjelo.', badge: 'Predjelo' },
+      { category: 'kuvana', name: 'Pečurke', price: '250 din', desc: 'Toplo predjelo.', badge: 'Predjelo' },
+      { category: 'kuvana', name: 'Juneća čorba', price: '300 din', desc: 'Domaća čorba.', badge: 'Čorba' },
+      { category: 'kuvana', name: 'Pileća čorba', price: '300 din', desc: 'Domaća čorba.', badge: 'Čorba' },
+      { category: 'kuvana', name: 'Pasulj prebranac', price: '550 din', desc: 'Kuvana jela.', badge: 'Kuvano' },
+      { category: 'kuvana', name: 'Svadbarski kupus', price: '800 din', desc: 'Kuvana jela.', badge: 'Kuvano' },
+
+      // Salate, Prilozi i Dodaci za picu
+      { category: 'salate', name: 'Šopska', price: '300 din', desc: 'Sveža salata.', badge: 'Salata' },
+      { category: 'salate', name: 'Srpska', price: '280 din', desc: 'Sveža salata.', badge: 'Salata' },
+      { category: 'salate', name: 'Kupus', price: '200 din', desc: 'Sveža salata.', badge: 'Salata' },
+      { category: 'salate', name: 'Krastavac', price: '250 din', desc: 'Sveža salata.', badge: 'Salata' },
+      { category: 'salate', name: 'Ljute paprike', price: '150 din', desc: 'Sveža salata.', badge: 'Salata' },
+      { category: 'salate', name: 'Paradajz', price: '300 din', desc: 'Sveža salata.', badge: 'Salata' },
+      { category: 'salate', name: 'Pečena ljuta paprika', price: '200 din', desc: 'Salata.', badge: 'Salata' },
+      { category: 'salate', name: 'Pomfrit', price: '250 din', desc: 'Prilog.', badge: 'Prilog' },
+      { category: 'salate', name: 'Lepinje', price: '100 din', desc: 'Prilog.', badge: 'Prilog' },
+      { category: 'salate', name: 'Pavlaka', price: '100 din', desc: 'Dodatak za picu.', badge: 'Dodatak za picu' },
+      { category: 'salate', name: 'Jaje', price: '50 din', desc: 'Dodatak za picu.', badge: 'Dodatak za picu' },
+      { category: 'salate', name: 'Masline', price: '120 din', desc: 'Dodatak za picu.', badge: 'Dodatak za picu' },
+      { category: 'salate', name: 'Majonez', price: '100 din', desc: 'Dodatak za picu.', badge: 'Dodatak za picu' },
+
+      // Deserti i Palačinke
+      { category: 'deserti', name: 'Sladoled kugla', price: '50 din', desc: 'Osvežavajući desert.', badge: 'Desert' },
+      { category: 'deserti', name: 'Palačinke sa džemom', price: '350 din', desc: 'Domaće palačinke.', badge: 'Palačinke' },
+      { category: 'deserti', name: 'Palačinke sa eurokremom', price: '350 din', desc: 'Domaće palačinke.', badge: 'Palačinke' },
+      { category: 'deserti', name: 'Palačinke sa nutelom', price: '400 din', desc: 'Domaće palačinke.', badge: 'Omiljeno' },
+
+      // Pića — Bezalkoholna
+      { category: 'pica', name: 'Coca Cola', price: '250 din', desc: 'Bezalkoholno piće.', badge: 'Sokovi' },
+      { category: 'pica', name: 'Sprite', price: '250 din', desc: 'Bezalkoholno piće.', badge: 'Sokovi' },
+      { category: 'pica', name: 'Fanta', price: '250 din', desc: 'Bezalkoholno piće.', badge: 'Sokovi' },
+      { category: 'pica', name: 'Bitter Lemon', price: '250 din', desc: 'Bezalkoholno piće.', badge: 'Sokovi' },
+      { category: 'pica', name: 'Đus', price: '250 din', desc: 'Bezalkoholno piće.', badge: 'Sokovi' },
+      { category: 'pica', name: 'Jagoda', price: '250 din', desc: 'Bezalkoholno piće.', badge: 'Sokovi' },
+      { category: 'pica', name: 'Borovnica', price: '250 din', desc: 'Bezalkoholno piće.', badge: 'Sokovi' },
+      { category: 'pica', name: 'Breskva', price: '250 din', desc: 'Bezalkoholno piće.', badge: 'Sokovi' },
+      { category: 'pica', name: 'Jabuka', price: '250 din', desc: 'Bezalkoholno piće.', badge: 'Sokovi' },
+      { category: 'pica', name: 'Cedevita', price: '250 din', desc: 'Bezalkoholno piće.', badge: 'Sokovi' },
+      { category: 'pica', name: 'Limunada', price: '250 din', desc: 'Bezalkoholno piće.', badge: 'Sokovi' },
+      { category: 'pica', name: 'Aqua Viva 0.33l', price: '200 din', desc: 'Negazirana voda.', badge: 'Voda' },
+      { category: 'pica', name: 'Kisela voda 0.33l', price: '200 din', desc: 'Gazirana voda.', badge: 'Voda' },
+      { category: 'pica', name: 'Aqua Viva 0.75l', price: '270 din', desc: 'Negazirana voda.', badge: 'Voda' },
+      { category: 'pica', name: 'Kisela voda 1l', price: '300 din', desc: 'Gazirana voda.', badge: 'Voda' },
+      // Topli napici
+      { category: 'pica', name: 'Espreso', price: '170 din', desc: 'Topli napitak.', badge: 'Kafa' },
+      { category: 'pica', name: 'Espreso sa mlekom', price: '180 din', desc: 'Topli napitak.', badge: 'Kafa' },
+      { category: 'pica', name: 'Domaća kafa', price: '150 din', desc: 'Topli napitak.', badge: 'Kafa' },
+      { category: 'pica', name: 'Nes kafa', price: '250 din', desc: 'Topli napitak.', badge: 'Kafa' },
+      { category: 'pica', name: 'Čaj', price: '150 din', desc: 'Topli napitak.', badge: 'Toplo' },
+      // Piva
+      { category: 'pica', name: 'Nikšićko 0.33l', price: '300 din', desc: 'Pivo.', badge: 'Pivo' },
+      { category: 'pica', name: 'Tuborg 0.33l', price: '300 din', desc: 'Pivo.', badge: 'Pivo' },
+      { category: 'pica', name: 'Staropramen 0.25l', price: '300 din', desc: 'Pivo.', badge: 'Pivo' },
+      { category: 'pica', name: 'Heineken 0.25l', price: '300 din', desc: 'Pivo.', badge: 'Pivo' },
+      { category: 'pica', name: 'Bavaria 0.33l', price: '300 din', desc: 'Pivo.', badge: 'Pivo' },
+      { category: 'pica', name: 'Točeno Nikšićko 0.5l', price: '300 din', desc: 'Točeno pivo.', badge: 'Točeno' },
+      { category: 'pica', name: 'Jelen 0.5l', price: '220 din', desc: 'Pivo.', badge: 'Pivo' },
+      { category: 'pica', name: 'Lav 0.5l', price: '220 din', desc: 'Pivo.', badge: 'Pivo' },
+      { category: 'pica', name: 'Točeno Nikšićko 0.25l', price: '150 din', desc: 'Točeno pivo.', badge: 'Točeno' },
+      // Somersby 0.33l
+      { category: 'pica', name: 'Somersby Jabuka 0.33l', price: '300 din', desc: 'Sajder.', badge: 'Somersby' },
+      { category: 'pica', name: 'Somersby Kruška 0.33l', price: '300 din', desc: 'Sajder.', badge: 'Somersby' },
+      { category: 'pica', name: 'Somersby Borovnica 0.33l', price: '300 din', desc: 'Sajder.', badge: 'Somersby' },
+      { category: 'pica', name: 'Somersby Mango 0.33l', price: '300 din', desc: 'Sajder.', badge: 'Somersby' },
+      // Vina
+      { category: 'pica', name: 'Smederevka Tikveš 1l', price: '800 din', desc: 'Belo vino.', badge: 'Vino' },
+      { category: 'pica', name: 'Medveđa krv 1l', price: '800 din', desc: 'Crno vino.', badge: 'Vino' },
+      { category: 'pica', name: 'Medveđa krv 0.7l', price: 'Na upit', desc: 'Crno vino.', badge: 'Vino' },
+      // Žestoka pića 0.05l
+      { category: 'pica', name: 'Pelinkovac 0.05l', price: '200 din', desc: 'Žestoko piće.', badge: 'Žestina' },
+      { category: 'pica', name: 'Brendi 0.05l', price: '200 din', desc: 'Žestoko piće.', badge: 'Žestina' },
+      { category: 'pica', name: 'Baltic votka 0.05l', price: '200 din', desc: 'Žestoko piće.', badge: 'Žestina' },
+      { category: 'pica', name: 'Vinjak 0.05l', price: '200 din', desc: 'Žestoko piće.', badge: 'Žestina' },
+      { category: 'pica', name: 'Loza 0.05l', price: '200 din', desc: 'Žestoko piće.', badge: 'Žestina' },
+      { category: 'pica', name: 'Vermut 0.05l', price: '200 din', desc: 'Žestoko piće.', badge: 'Žestina' },
+      { category: 'pica', name: 'Domaća rakija šljiva 0.05l', price: '150 din', desc: 'Domaća rakija.', badge: 'Domaće' },
+      { category: 'pica', name: 'Domaća rakija kruška 0.05l', price: '150 din', desc: 'Domaća rakija.', badge: 'Domaće' },
+      { category: 'pica', name: 'Viljemovka 0.05l', price: 'Na upit', desc: 'Žestoko piće.', badge: 'Žestina' }
+    ];
+
+    const menuGrid = document.getElementById('menuGrid');
+    const menuTabs = document.querySelectorAll('.menu-tab');
+
+    function renderMenu(category = 'burgeri') {
+      const filtered = menuItems.filter(item => item.category === category);
+      menuGrid.innerHTML = filtered.map(item => `
+        <div class="${item.badge === 'NOVO' ? 'bg-amber-50/80 border-amber-300' : 'bg-slate-50 border-slate-200/80'} hover:bg-white rounded-2xl p-5 border hover:border-veronaRed/40 hover:shadow-lg transition-all flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-3">
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">${item.name.replace(/Verona/g, '<span class="font-verona">Verona</span>')}</h3>
+              ${item.badge ? `<span class="shrink-0 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${item.badge === 'NOVO' ? 'bg-amber-500 text-slate-950' : 'bg-red-100 text-veronaRed'}">${item.badge}</span>` : ''}
+            </div>
+            <p class="mt-2 text-sm text-slate-600 leading-relaxed">${item.desc}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-200/70 flex items-center justify-between text-xs font-semibold">
+            <span class="uppercase tracking-wider text-slate-400">Restoran <span class="font-verona normal-case tracking-normal text-sm">Verona</span></span>
+            <span class="text-sm font-extrabold ${(item.price === 'Na upit' || item.price === 'Cena na upit') ? 'text-slate-500' : 'text-veronaGreen'}">${item.price}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function activateMenuTab(category) {
+      menuTabs.forEach(t => {
+        if (t.dataset.category === category) {
+          t.classList.add('menu-tab-active');
+        } else {
+          t.classList.remove('menu-tab-active');
+        }
+      });
+      renderMenu(category);
+    }
+
+    menuTabs.forEach(tab => {
+      tab.addEventListener('click', () => activateMenuTab(tab.dataset.category));
+    });
+
+    // Initial render defaults to Novo / Burgeri
+    renderMenu('burgeri');
+
+    // Reservation Modal Logic (WhatsApp Integration)
+    const reserveModal = document.getElementById('reserveModal');
+    const reserveForm = document.getElementById('reserveForm');
+    const reserveSuccess = document.getElementById('reserveSuccess');
+    const waFallbackLink = document.getElementById('waFallbackLink');
+    const restaurantOptionBox = document.getElementById('restaurantOptionBox');
+    const poolOptionBox = document.getElementById('poolOptionBox');
+
+    function updateReservationOptions() {
+      const locationType = document.querySelector('input[name="locationType"]:checked').value;
+      if (locationType === 'Restoran') {
+        restaurantOptionBox.classList.remove('hidden');
+        poolOptionBox.classList.add('hidden');
+      } else {
+        restaurantOptionBox.classList.add('hidden');
+        poolOptionBox.classList.remove('hidden');
+      }
+    }
+
+    function openReserveModal() {
+      reserveForm.classList.remove('hidden');
+      reserveSuccess.classList.add('hidden');
+      reserveForm.reset();
+      updateReservationOptions();
+      reserveModal.classList.remove('hidden');
+      reserveModal.classList.add('flex');
+    }
+
+    function closeReserveModal() {
+      reserveModal.classList.add('hidden');
+      reserveModal.classList.remove('flex');
+    }
+
+    reserveModal.addEventListener('click', (e) => {
+      if (e.target === reserveModal) closeReserveModal();
+    });
+
+    reserveForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('resName').value.trim();
+      const phone = document.getElementById('resPhone').value.trim();
+      const date = document.getElementById('resDate').value;
+      const people = document.getElementById('resPeople').value;
+      const locationType = document.querySelector('input[name="locationType"]:checked').value;
+
+      let selectedItem = 'Sto';
+      if (locationType === 'Bazen') {
+        selectedItem = document.querySelector('input[name="poolItem"]:checked').value;
+      }
+
+      const message = `Zdravo, želim da rezervišem na/u ${locationType}u (${selectedItem}) u Veroni.\nIme: ${name}\nTelefon: ${phone}\nDatum: ${date}\nBroj osoba: ${people}`;
+      const waUrl = `https://wa.me/381644731267?text=${encodeURIComponent(message)}`;
+
+      waFallbackLink.href = waUrl;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+
+      reserveForm.classList.add('hidden');
+      reserveSuccess.classList.remove('hidden');
+    });
+
+    // Lightbox Modal Logic
+    const lightboxModal = document.getElementById('lightboxModal');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+
+    function openLightbox(src, caption) {
+      lightboxImg.src = src;
+      lightboxImg.alt = caption;
+      lightboxCaption.textContent = caption;
+      lightboxModal.classList.remove('hidden');
+      lightboxModal.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      lightboxModal.classList.add('hidden');
+      lightboxModal.classList.remove('flex');
+      lightboxImg.src = '';
+    }
+
+    lightboxModal.addEventListener('click', (e) => {
+      if (e.target === lightboxModal) closeLightbox();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeLightbox();
+        closeReserveModal();
+      }
+    });
+  </script>
+</body>
+</html>
